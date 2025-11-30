@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Survey Management</title>
+    <!-- Fontawesome link -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+        integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <!-- Bootstrap link -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous" />
+        <link rel="stylesheet" href="survey.css">
+    <style>
+        .question-card {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            background-color: #f9f9f9;
+        }
+
+        .option-container {
+            margin-bottom: 10px;
+        }
+
+        .correct-option {
+            border-left: 4px solid #28a745;
+            padding-left: 10px;
+        }
+
+        .nav-tabs .nav-link.active {
+            font-weight: bold;
+        }
+
+        .survey-reports {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container-fluid">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center p-3 bg-dark text-white">
+            <h2>Survey Management</h2>
+            <div>
+                <button id="backToAdmin" class="btn btn-light me-2">
+                    <i class="fas fa-arrow-left"></i> Back to Admin
+                </button>
+                <button id="logOut" class="btn btn-danger">
+                    <i class="fa-solid fa-right-from-bracket"></i> Logout
+                </button>
+            </div>
+        </div>
+
+        <!-- Tabs for different sections -->
+        <ul class="nav nav-tabs mt-3" id="surveyTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="create-tab" data-bs-toggle="tab" data-bs-target="#create"
+                    type="button" role="tab">
+                    Create Questions
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="view-tab" data-bs-toggle="tab" data-bs-target="#view" type="button"
+                    role="tab">
+                    View Questions
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="reports-tab" data-bs-toggle="tab" data-bs-target="#reports" type="button"
+                    role="tab">
+                    Survey Reports
+                </button>
+            </li>
+        </ul>
+
+        <!-- Tab content -->
+        <div class="tab-content p-3" id="surveyTabsContent">
+            <!-- Create Questions Tab -->
+            <div class="tab-pane fade show active" id="create" role="tabpanel">
+                <div class="row">
+                    <div class="col-md-8">
+                        <h4>Create New Question</h4>
+                        <form id="questionForm">
+                            <div class="mb-3">
+                                <label for="questionType" class="form-label">Question Type</label>
+                                <select class="form-select" id="questionType" required>
+                                    <option value="">Select Type</option>
+                                    <option value="multiple">Multiple Choice</option>
+                                    <option value="single">True/False</option>
+                                    <option value="data">Information Only</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="questionText" class="form-label">Question Text</label>
+                                <textarea class="form-control" id="questionText" rows="3" required></textarea>
+                            </div>
+
+                            <!-- Options for Multiple Choice -->
+                            <div id="multipleOptions" class="mb-3" style="display: none;">
+                                <label class="form-label">Options</label>
+                                <div id="optionsContainer">
+                                    <div class="option-container input-group mb-2">
+                                        <input type="text" class="form-control" placeholder="Option text">
+                                        <button type="button" class="btn btn-outline-danger remove-option">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-outline-primary" id="addOption">
+                                    <i class="fas fa-plus"></i> Add Option
+                                </button>
+
+                                <div class="mt-3">
+                                    <label class="form-label">Correct Answer</label>
+                                    <select class="form-select" id="correctAnswer">
+                                        <!-- Options will be populated dynamically -->
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Options for True/False -->
+                            <div id="singleOptions" class="mb-3" style="display: none;">
+                                <label class="form-label">Correct Answer</label>
+                                <div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="trueFalse" id="trueOption"
+                                            value="true">
+                                        <label class="form-check-label" for="trueOption">
+                                            True
+                                        </label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="trueFalse" id="falseOption"
+                                            value="false">
+                                        <label class="form-check-label" for="falseOption">
+                                            False
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Fail Response (for all question types) -->
+                            <div class="mb-3">
+                                <label for="failResponse" class="form-label">Fail Response (Message shown when answer is
+                                    incorrect)</label>
+                                <textarea class="form-control" id="failResponse" rows="2"></textarea>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary">Add Question</button>
+                        </form>
+                    </div>
+
+                    <div class="col-md-4">
+                        <h5>Question Preview</h5>
+                        <div class="card">
+                            <div class="card-body">
+                                <div id="questionPreview">
+                                    <p class="text-muted">Select a question type to see preview</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- View Questions Tab -->
+            <div class="tab-pane fade" id="view" role="tabpanel">
+                <h4>Existing Questions</h4>
+                <div id="questionsList">
+                    <!-- Questions will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Survey Reports Tab -->
+            <div class="tab-pane fade" id="reports" role="tabpanel">
+                <h4>Survey Reports</h4>
+                <div class="survey-reports">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Date</th>
+                                <th>Score</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reportsTable">
+                            <!-- Reports will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Question Modal -->
+    <div class="modal fade" id="editQuestionModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit Question</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editQuestionForm">
+                        <input type="hidden" id="editQuestionId">
+                        <div class="mb-3">
+                            <label for="editQuestionType" class="form-label">Question Type</label>
+                            <select class="form-select" id="editQuestionType" required>
+                                <option value="multiple">Multiple Choice</option>
+                                <option value="single">True/False</option>
+                                <option value="data">Information Only</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="editQuestionText" class="form-label">Question Text</label>
+                            <textarea class="form-control" id="editQuestionText" rows="3" required></textarea>
+                        </div>
+
+                        <!-- Options for Multiple Choice -->
+                        <div id="editMultipleOptions" class="mb-3">
+                            <label class="form-label">Options</label>
+                            <div id="editOptionsContainer">
+                                <!-- Options will be populated dynamically -->
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-primary mt-2" id="editAddOption">
+                                <i class="fas fa-plus"></i> Add Option
+                            </button>
+
+                            <div class="mt-3">
+                                <label class="form-label">Correct Answer</label>
+                                <select class="form-select" id="editCorrectAnswer">
+                                    <!-- Options will be populated dynamically -->
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Options for True/False -->
+                        <div id="editSingleOptions" class="mb-3" style="display: none;">
+                            <label class="form-label">Correct Answer</label>
+                            <div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="editTrueFalse"
+                                        id="editTrueOption" value="true">
+                                    <label class="form-check-label" for="editTrueOption">
+                                        True
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="editTrueFalse"
+                                        id="editFalseOption" value="false">
+                                    <label class="form-check-label" for="editFalseOption">
+                                        False
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Fail Response -->
+                        <div class="mb-3">
+                            <label for="editFailResponse" class="form-label">Fail Response</label>
+                            <textarea class="form-control" id="editFailResponse" rows="2"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="updateQuestion">Update Question</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+        crossorigin="anonymous"></script>
+
+    <script src="config.js" type="module"></script>
+    <script src="survey.js" type="module"></script>
+    <!-- Sweetalert link -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</body>
+
+</html>
